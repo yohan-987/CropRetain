@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useState, useCallback } from 'react'
 import { api } from '../api/client'
+import { clearCache } from '../offline/cache'
+import { syncNow } from '../offline/sync'
 
 const AuthContext = createContext(null)
 
@@ -18,6 +20,7 @@ export function AuthProvider({ children }) {
     setToken(data.access_token)
     setRole(data.role)
     setUser(data.user)
+    syncNow()
   }, [])
 
   const loginFarmer = useCallback(async (email, password) => {
@@ -48,6 +51,7 @@ export function AuthProvider({ children }) {
     localStorage.removeItem('cropretain_token')
     localStorage.removeItem('cropretain_role')
     localStorage.removeItem('cropretain_user')
+    clearCache()
     setToken(null)
     setRole(null)
     setUser(null)

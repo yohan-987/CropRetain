@@ -1,6 +1,8 @@
 // SpeechProvider abstraction (STT). Currently ships one real provider --
 // the browser's native Web Speech API -- behind an interface so a cloud
 // provider can be added later without changing calling code.
+import { Capacitor } from '@capacitor/core'
+import { SpeechRecognition as NativeRecognition } from '@capacitor-community/speech-recognition'
 import { SPEECH_LOCALES } from './languages'
 
 // PRODUCT DECISION (not just a technical limitation): CropRetain's speech
@@ -102,8 +104,43 @@ class BrowserSpeechProvider {
   }
 }
 
+// The Android WebView has no Web Speech API, so the app uses Android's recogniser.
+// Whether it works without internet depends on the phone's offline language packs.
+class NativeSpeechProvider {
+  get supported() { return true }
+
+  listen({ languageCode, onResult, onError, onStart, onEnd }) {
+    if (!isVoiceInputSupportedForLanguage(languageCode)) {
+      onError?.({ type: 'language-not-offered', message: 'Voice input is currently available in Hindi and English only. Please switch voice language or type your request.' })
+      return null
+    }
+    let cancelled = false
+    const run = async () => {
+      try {
+        const { speechRecognition } = await NativeRecognition.requestPermissions()
+        if (speechRecognition !== 'granted') {
+          onError?.({ type: 'permission-denied', message: 'Microphone permission was denied. Please allow microphone access, or type your request instead.' })
+          return
+        }
+        onStart?.()
+        const { matches } = await NativeRecognition.start({ language: SPEECH_LOCALES[languageCode] || 'en-IN', maxResults: 1, popup: true })
+        if (cancelled) return
+        if (matches?.[0]?.trim()) onResult?.(matches[0])
+        else onError?.({ type: 'empty-result', message: 'No speech was recognized. Please try again or type your request.' })
+      } catch (e) {
+        if (!cancelled) onError?.({ type: 'unknown', message: 'Speech recognition failed. Please type instead.' })
+      } finally {
+        onEnd?.()
+      }
+    }
+    run()
+    const stop = () => { cancelled = true; NativeRecognition.stop().catch(() => {}); onEnd?.() }
+    return { stop, abort: stop }
+  }
+}
+
 const providers = {
-  browser: new BrowserSpeechProvider(),
+  browser: Capacitor.isNativePlatform() ? new NativeSpeechProvider() : new BrowserSpeechProvider(),
 }
 
 export function getSpeechProvider(name = 'browser') {

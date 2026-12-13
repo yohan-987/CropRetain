@@ -43,7 +43,7 @@ export default {
         },
       },
       fontFamily: {
-        display: ["'Bricolage Grotesque'", "'Noto Sans'", "sans-serif"],
+        display: ["'Bricolage Grotesque Variable'", "'Bricolage Grotesque'", "'Noto Sans'", "sans-serif"],
         body: ["'Hanken Grotesk'", "'Noto Sans'", "sans-serif"],
         mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },

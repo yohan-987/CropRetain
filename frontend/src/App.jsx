@@ -1,8 +1,9 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import Layout from './components/Layout'
+import OfflineBanner from './components/OfflineBanner'
 
 import Landing from './pages/Landing'
 import Auth from './pages/Auth'
@@ -46,8 +47,11 @@ function Protected({ children, role }) {
 }
 
 export default function App() {
+  const [dataVersion, setDataVersion] = useState(0) // remounts the screen after a refresh
   return (
-    <Routes>
+    <>
+    <OfflineBanner onRefresh={() => setDataVersion((v) => v + 1)} />
+    <Routes key={dataVersion}>
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Auth mode="login" />} />
       <Route path="/register" element={<Auth mode="register" />} />
@@ -89,5 +93,6 @@ export default function App() {
 
       <Route path="*" element={<Landing />} />
     </Routes>
+    </>
   )
 }

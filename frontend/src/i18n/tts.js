@@ -2,6 +2,8 @@
 // Unlike STT, the browser DOES expose a real, queryable voice list, so we
 // can honestly check live whether a given language has a voice installed
 // on this specific device -- no static claim, no guessing.
+import { Capacitor } from '@capacitor/core'
+import { TextToSpeech } from '@capacitor-community/text-to-speech'
 import { SPEECH_LOCALES } from './languages'
 
 // --- Centralized voice-list manager (module-level, single source of truth) ---
@@ -111,7 +113,37 @@ class BrowserTTSProvider {
   }
 }
 
-const providers = { browser: new BrowserTTSProvider() }
+// The Android WebView has no speechSynthesis, so the app uses Android's voices.
+class NativeTTSProvider {
+  constructor() {
+    this.languages = []
+    TextToSpeech.getSupportedLanguages()
+      .then(({ languages }) => { this.languages = languages.map(normalizeLangTag); notifyAll() })
+      .catch(() => {})
+  }
+
+  get supported() { return true }
+
+  isAvailable(languageCode) {
+    const prefix = normalizeLangTag(SPEECH_LOCALES[languageCode] || languageCode).split('-')[0]
+    return this.languages.some((tag) => tag.split('-')[0] === prefix)
+  }
+
+  speak(text, languageCode, { onEnd, onError } = {}) {
+    if (!this.isAvailable(languageCode)) {
+      onError?.({ type: 'voice-unavailable', message: 'No voice installed for this language on your device.' })
+      return false
+    }
+    TextToSpeech.speak({ text, lang: SPEECH_LOCALES[languageCode] || languageCode })
+      .then(() => onEnd?.())
+      .catch(() => onError?.({ type: 'speak-failed', message: 'Could not play the response.' }))
+    return true
+  }
+
+  stop() { TextToSpeech.stop().catch(() => {}) }
+}
+
+const providers = { browser: Capacitor.isNativePlatform() ? new NativeTTSProvider() : new BrowserTTSProvider() }
 
 export function getTTSProvider(name = 'browser') {
   return providers[name]

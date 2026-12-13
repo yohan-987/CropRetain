@@ -86,7 +86,7 @@ textarea:focus-visible {
 }
 
 h1, h2, h3, h4, .font-display {
-  font-family: 'Bricolage Grotesque', 'Noto Sans', sans-serif;
+  font-family: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Noto Sans', sans-serif;
   letter-spacing: -0.015em;
 }
 

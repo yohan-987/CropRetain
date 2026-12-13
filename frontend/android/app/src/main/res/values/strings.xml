@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">CropRetain</string>
+    <string name="title_activity_main">CropRetain</string>
+    <string name="package_name">app.cropretain.mobile</string>
+    <string name="custom_url_scheme">app.cropretain.mobile</string>
+</resources>

@@ -7,6 +7,8 @@ import LoadingSpinner from '../components/LoadingSpinner'
 import RecordBuyerOutcome from '../components/RecordBuyerOutcome'
 import { useI18n } from '../i18n/I18nContext'
 import { formatTimestamp as fmt } from '../utils/datetime'
+import { Capacitor } from '@capacitor/core'
+import { Share } from '@capacitor/share'
 
 const STATUS_TONE = {
   OFFER_CREATED: 'neutral', OFFER_ACCEPTED: 'info', ORDER_CONFIRMED: 'info',
@@ -213,6 +215,11 @@ function ReceiptPanel({ txnId, status }) {
     setBusy(true); setError('')
     try {
       const text = await api.downloadReceipt(receipt.receipt_id)
+      // The app's WebView can't save files from a link, so offer the share sheet.
+      if (Capacitor.isNativePlatform()) {
+        await Share.share({ title: `${receipt.receipt_id}.txt`, text })
+        return
+      }
       const blob = new Blob([text], { type: 'text/plain' })
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')

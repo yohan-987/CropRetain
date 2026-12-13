@@ -1,3 +1,5 @@
+import { offlineRequest } from '../offline/offline'
+
 const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL
 
 if (import.meta.env.PROD && !configuredApiBaseUrl) {
@@ -19,7 +21,7 @@ function getToken() {
 // show cached data, etc.) instead of an indefinite hang.
 const DEFAULT_TIMEOUT_MS = 15000
 
-async function request(path, { method = 'GET', body, auth = false, form = false, token = null, timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
+async function networkRequest(path, { method = 'GET', body, auth = false, form = false, token = null, timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
   const headers = {}
   if (!form) headers['Content-Type'] = 'application/json'
   if (auth) {
@@ -57,6 +59,8 @@ async function request(path, { method = 'GET', body, auth = false, form = false,
   if (res.status === 204) return null
   return res.json()
 }
+
+const request = (path, options = {}) => offlineRequest(path, options, () => networkRequest(path, options))
 
 export const api = {
   // Auth
