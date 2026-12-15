@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useCallback } from 'react'
 import { api } from '../api/client'
 import { clearCache } from '../offline/cache'
 import { syncNow } from '../offline/sync'
+import { saveSession } from '../offline/session'
 
 const AuthContext = createContext(null)
 
@@ -20,6 +21,7 @@ export function AuthProvider({ children }) {
     setToken(data.access_token)
     setRole(data.role)
     setUser(data.user)
+    saveSession()
     syncNow()
   }, [])
 
@@ -51,6 +53,7 @@ export function AuthProvider({ children }) {
     localStorage.removeItem('cropretain_token')
     localStorage.removeItem('cropretain_role')
     localStorage.removeItem('cropretain_user')
+    saveSession()
     clearCache()
     setToken(null)
     setRole(null)

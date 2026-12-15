@@ -16,6 +16,7 @@
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.7.1",
     "@capacitor/network": "^8.0.1",
+    "@capacitor/preferences": "^8.0.1",
     "@capacitor/share": "^8.0.3",
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
     "@fontsource/hanken-grotesk": "^5.3.1",

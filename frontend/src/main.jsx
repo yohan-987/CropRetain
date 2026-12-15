@@ -16,8 +16,10 @@ import '@fontsource/noto-sans/500.css'
 import '@fontsource/noto-sans/600.css'
 import '@fontsource/noto-sans/700.css'
 import './index.css'
+import { restoreSession } from './offline/session'
 
-ReactDOM.createRoot(document.getElementById('root')).render(
+// The saved login must be back in place before AuthProvider reads it.
+restoreSession().then(() => ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>
       <ThemeProvider>
@@ -29,4 +31,4 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       </ThemeProvider>
     </BrowserRouter>
   </React.StrictMode>,
-)
+))

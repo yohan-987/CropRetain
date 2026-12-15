@@ -5,6 +5,7 @@ import { api } from '../api/client'
 import Badge from '../components/Badge'
 import Avatar from '../components/Avatar'
 import { useI18n } from '../i18n/I18nContext'
+import { saveSession } from '../offline/session'
 
 export default function Profile() {
   const { user, role, setUser } = useAuth()
@@ -23,6 +24,7 @@ export default function Profile() {
       const updated = await api.updateFarmerProfile({ name, location, phone })
       setUser(updated)
       localStorage.setItem('cropretain_user', JSON.stringify(updated))
+      saveSession()
       setMessage(t('profile.updated'))
     } catch (e) {
       setMessage(e.message)
