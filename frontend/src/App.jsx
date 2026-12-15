@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
+import { Capacitor } from '@capacitor/core'
 import { useAuth } from './context/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import Layout from './components/Layout'
@@ -38,6 +39,16 @@ import Privacy from './pages/Privacy'
 import Partners from './pages/Partners'
 import MyReputation from './pages/MyReputation'
 
+const DASHBOARDS = { farmer: '/farmer/dashboard', buyer: '/buyer/dashboard', transporter: '/transporter/dashboard' }
+
+// The Android app always starts on the home page, so send people who are
+// already logged in straight to their dashboard. The website is unchanged.
+function SkipIfLoggedIn({ children }) {
+  const { isAuthenticated, role } = useAuth()
+  if (Capacitor.isNativePlatform() && isAuthenticated && DASHBOARDS[role]) return <Navigate to={DASHBOARDS[role]} replace />
+  return children
+}
+
 function Protected({ children, role }) {
   return (
     <ProtectedRoute requiredRole={role}>
@@ -52,9 +63,9 @@ export default function App() {
     <>
     <OfflineBanner onRefresh={() => setDataVersion((v) => v + 1)} />
     <Routes key={dataVersion}>
-      <Route path="/" element={<Landing />} />
-      <Route path="/login" element={<Auth mode="login" />} />
-      <Route path="/register" element={<Auth mode="register" />} />
+      <Route path="/" element={<SkipIfLoggedIn><Landing /></SkipIfLoggedIn>} />
+      <Route path="/login" element={<SkipIfLoggedIn><Auth mode="login" /></SkipIfLoggedIn>} />
+      <Route path="/register" element={<SkipIfLoggedIn><Auth mode="register" /></SkipIfLoggedIn>} />
       <Route path="/disclaimer" element={<Disclaimer />} />
       <Route path="/privacy" element={<Privacy />} />
 
